@@ -7,8 +7,13 @@
 			$Domain
 		)
 
+		$adCred = $Parameters.Clone()
+		$adCred.Remove('Server')
+
 		$forest = Get-ADForest @Parameters
-		$domains = $forest | ForEach-Object Domains | Get-ADDomain @Parameters
+		$domains = foreach ($domainName in $forest.Domains) {
+			Get-ADDomain -Server $domainName @adCred
+		}
 		$rootDomain = $domains | Where-Object DnsRoot -EQ $forest.RootDomain
 		@{
 			SIDs       = $domains.DomainSID | Format-String '{0}-512'
@@ -27,8 +32,13 @@ $param = @{
 			$Domain
 		)
 
+		$adCred = $Parameters.Clone()
+		$adCred.Remove('Server')
+
 		$forest = Get-ADForest @Parameters
-		$domains = $forest | ForEach-Object Domains | Get-ADDomain @Parameters
+		$domains = foreach ($domainName in $forest.Domains) {
+			Get-ADDomain -Server $domainName @adCred
+		}
 		$rootDomain = $domains | Where-Object DnsRoot -EQ $forest.RootDomain
 		@{
 			SIDs       = @($domains.DomainSID | Format-String '{0}-512') + "$($rootDomain.DomainSID)-519"
