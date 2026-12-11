@@ -42,6 +42,13 @@
 	.PARAMETER Type
 		What kind of component is the compared object part of.
 		Used together with the -AsUpdate parameter to name the resulting object.
+
+	.PARAMETER NullValue
+		In case the AD Object is of value $null, what value should be used for the comparison?
+		This enables simple comparisons where a $null value maps to a default value.
+
+	.PARAMETER Ignore
+		Properties to ignore.
 	
 	.EXAMPLE
 		PS C:\> Compare-AdcProperty -Property Description -Configuration $ouDefinition -ADObject $adObject -Changes $changes -Resolve
@@ -87,7 +94,15 @@
 		$IfExists,
 
 		[string]
-		$Type = 'Unknown'
+		$Type = 'Unknown',
+
+		[object]
+		$NullValue = $null,
+
+		[AllowEmptyCollection()]
+		[AllowNull()]
+		[string[]]
+		$Ignore
 	)
 	
 	begin {
@@ -95,6 +110,9 @@
 	}
 	process {
 		if ($IfExists -and $Configuration.PSObject.Properties.Name -notcontains $Property) { return }
+
+		# If we ignore the property for this setting: Skip
+		if ($Ignore -and $Property -in $Ignore) { return }
 
 		$param = @{
 			Property = $Property
@@ -106,27 +124,30 @@
 			$propValue = $propValue | Resolve-String # @parameters
 		}
 
-		if (($propValue -is [System.Collections.ICollection]) -and ($ADObject.$ADProperty -is [System.Collections.ICollection])) {
-			if (Compare-Object $propValue $ADObject.$ADProperty -CaseSensitive:$CaseSensitive) {
-				if ($AsUpdate) { $null = $Changes.Add((New-AdcChange @param -NewValue $propValue -OldValue $ADObject.$ADProperty)) }
+		$adValue = $ADObject.$ADProperty
+		if ($null -eq $adValue) { $adValue = $NullValue }
+
+		if (($propValue -is [System.Collections.ICollection]) -and ($adValue -is [System.Collections.ICollection])) {
+			if (Compare-Object $propValue $adValue -CaseSensitive:$CaseSensitive) {
+				if ($AsUpdate) { $null = $Changes.Add((New-AdcChange @param -NewValue $propValue -OldValue $adValue)) }
 				else { $null = $Changes.Add($Property) }
 			}
 		}
 		elseif ($AsString) {
-			if ($CaseSensitive) { $result = "$propValue" -cne "$($ADObject.$ADProperty)" }
-			else { $result = "$propValue" -ne "$($ADObject.$ADProperty)" }
+			if ($CaseSensitive) { $result = "$propValue" -cne "$($adValue)" }
+			else { $result = "$propValue" -ne "$($adValue)" }
 
 			if ($result) {
-				if ($AsUpdate) { $null = $Changes.Add((New-AdcChange @param -NewValue "$propValue" -OldValue "$($ADObject.$ADProperty)")) }
+				if ($AsUpdate) { $null = $Changes.Add((New-AdcChange @param -NewValue "$propValue" -OldValue "$($adValue)")) }
 				else { $null = $Changes.Add($Property) }
 			}
 		}
 		else {
-			if ($CaseSensitive) { $result = $propValue -cne $ADObject.$ADProperty }
-			else { $result = $propValue -ne $ADObject.$ADProperty }
+			if ($CaseSensitive) { $result = $propValue -cne $adValue }
+			else { $result = $propValue -ne $adValue }
 
 			if ($result) {
-				if ($AsUpdate) { $null = $Changes.Add((New-AdcChange @param -NewValue $propValue -OldValue $ADObject.$ADProperty)) }
+				if ($AsUpdate) { $null = $Changes.Add((New-AdcChange @param -NewValue $propValue -OldValue $adValue)) }
 				else { $null = $Changes.Add($Property) }
 			}
 		}
