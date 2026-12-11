@@ -37,7 +37,7 @@
 
 		Creates a new change object for the path of an object
 	#>
-	[Diagnostics.CodeAnalysis.SuppressMessageAttribute("PSUseShouldProcessForStateChangingFunctions", "")]
+	[Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '')]
 	[CmdletBinding()]
 	param (
 		[Parameter(Mandatory = $true)]
@@ -61,7 +61,7 @@
 		$ToString = { '{0} -> {1}' -f $this.Property, $this.New }
 	)
 
-	$changeHash = @{
+	$changeHash = [ordered]@{
 		PSTypeName = "ADMF.$Type.Change"
 		Property   = $Property
 		Old        = $OldValue

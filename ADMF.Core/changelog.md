@@ -1,5 +1,12 @@
 ﻿# Changelog
 
+## 1.4.27 (2026-12-11)
+
+- Upd: Compare-AdcProperty - added `-Ignore` parameter to more neatly override ignored comparisons
+- Upd: Compare-AdcProperty - added `-NullValue` parameter, to better handle inequal $null states between configuration and AD
+- Fix: PrivilegedGroupSet DomainAdmins - Fails to enumerate domains in one-way trust scenarios
+- Fix: PrivilegedGroupSet DomainAdminsEx - Fails to enumerate domains in one-way trust scenarios
+
 ## 1.4.23 (2026-10-09)
 
 - Fix: Access Rules - "NoFixConfig" option within AccessRules wasn't respected. (issue [#81](https://github.com/ActiveDirectoryManagementFramework/DomainManagement/issues/81) | Thanks @AndiBellstedt, harvested from PR [#82](https://github.com/ActiveDirectoryManagementFramework/DomainManagement/pull/82))
